@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.kotlin_compose_minimal"
+    namespace = "app.struk.seeker"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.kotlin_compose_minimal"
+        applicationId = "app.struk.seeker"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

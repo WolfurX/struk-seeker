@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kotlin-compose-minimal"
+rootProject.name = "struk-seeker"
 include(":app")

@@ -1,4 +1,4 @@
-package com.kotlin_compose_minimal.ui.theme
+package app.struk.seeker.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

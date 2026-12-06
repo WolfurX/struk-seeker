@@ -1,4 +1,4 @@
-package com.kotlin_compose_minimal
+package app.struk.seeker
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,7 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kotlin_compose_minimal.ui.theme.KotlinComposeMinimalTheme
+import app.struk.seeker.ui.theme.KotlinComposeMinimalTheme
 import com.solanamobile.seekerconnect.compose.SeekerConnectButton
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogs
 

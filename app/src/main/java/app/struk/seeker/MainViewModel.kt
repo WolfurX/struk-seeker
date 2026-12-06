@@ -1,4 +1,4 @@
-package com.kotlin_compose_minimal
+package app.struk.seeker
 
 import android.app.Application
 import androidx.activity.ComponentActivity
@@ -35,7 +35,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // wallets can verify your app identity: https://docs.solanamobile.com/android-native/using_mobile_wallet_adapter
     private val seekerConnect = SeekerConnect(
         SeekerConnectConfig(
-            identity = DappIdentity("Kotlin Compose Minimal", "https://yourdapp.com", "favicon.ico"),
+            identity = DappIdentity("struk", "https://struk-3ui.pages.dev", "icon-192.png"),
             chain = "solana:devnet",
         ),
         MwaSeekerLink(application),
