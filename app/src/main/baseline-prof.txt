@@ -1,0 +1,5 @@
+# Compiled ahead of time at install: the app's own classes and methods. The first frame of a
+# result screen cost 250 ms in a cold, uncompiled process (perf build, gfxinfo); the libraries
+# ship their own profiles, this covers struk's code on the same paths.
+HSPLapp/struk/seeker/**->**(**)**
+Lapp/struk/seeker/**;

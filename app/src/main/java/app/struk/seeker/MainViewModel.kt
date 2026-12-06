@@ -6,23 +6,30 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
+import app.struk.seeker.data.Base58
 import app.struk.seeker.data.Entry
+import app.struk.seeker.data.Landed
+import app.struk.seeker.data.MemoStamp
 import app.struk.seeker.data.ReceiptStore
 import app.struk.seeker.data.Refusal
 import app.struk.seeker.data.Refused
 import app.struk.seeker.data.SeekerFacts
 import app.struk.seeker.data.SeekerRpc
+import app.struk.seeker.data.StampRpc
 import app.struk.seeker.data.StrukApi
 import app.struk.seeker.data.Summary
 import app.struk.seeker.data.mayHaveGrown
 import app.struk.seeker.data.summary
+import app.struk.seeker.notify.FollowUps
 import com.solanamobile.seekerconnect.DappIdentity
 import com.solanamobile.seekerconnect.SeekerConnect
 import com.solanamobile.seekerconnect.SeekerConnectConfig
 import com.solanamobile.seekerconnect.SeekerConnectException
+import com.solanamobile.seekerconnect.SeekerSignAndSendOptions
 import com.solanamobile.seekerconnect.android.MwaSeekerLink
 import com.solanamobile.seekerconnect.android.SharedPreferencesAuthorizationCache
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,6 +42,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /** The check form. Shared text and the shortcut write to it, so it lives here and not in the screen. */
 data class CheckForm(val text: String = "", val focus: Int = 0)
@@ -60,7 +68,7 @@ data class WalletUiState(
 )
 
 /** What a debug build can pin for a screenshot; nothing in a release build sets these. */
-data class DebugOptions(val reduceMotion: Boolean? = null, val arrivalProgress: Float? = null, val sheet: Boolean = false, val proof: Boolean = false, val scrollDp: Int = 0)
+data class DebugOptions(val reduceMotion: Boolean? = null, val arrivalProgress: Float? = null, val sheet: Boolean = false, val proof: Boolean = false, val scrollDp: Int = 0, val own: Boolean? = null)
 
 /** A receipt screen's content: from the phone, from the server, or neither. */
 sealed interface ReceiptLoad {
@@ -69,11 +77,22 @@ sealed interface ReceiptLoad {
     data class Failed(val refusal: Refusal) : ReceiptLoad
 }
 
-/** The user's own stamp on a receipt. Round 1: nothing is signed or sent, see [MainViewModel.stamp]. */
+/** Why a stamp did not happen. Each is certain: nothing landed on Solana. */
+enum class StampFailure { Declined, NoWallet, Unreachable, Rejected, Expired }
+
+/** The user's own stamp on a result: a memo transaction from their wallet, see [MainViewModel.stamp]. */
 sealed interface StampState {
     data object None : StampState
-    data object Waiting : StampState
-    data class Stamped(val address: String, val fresh: Boolean) : StampState
+
+    /** The wallet is in front, or about to be. */
+    data object Wallet : StampState
+
+    /** Handed to the wallet; looking for it on Solana until it is there or can no longer land. */
+    data object Confirming : StampState
+    data class Failed(val why: StampFailure) : StampState
+
+    /** [signature] is null only for the debug fixture state, which never comes from a wallet. */
+    data class Stamped(val address: String, val signature: String?, val slot: Long, val atMs: Long, val fresh: Boolean) : StampState
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -126,6 +145,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _notified = MutableStateFlow(prefs.getStringSet(KEY_NOTIFIED, emptySet()).orEmpty().toSet())
     val notified: StateFlow<Set<String>> = _notified.asStateFlow()
 
+    /** Result ids whose stamp is being looked for. Declared before `init`, which may resume a search. */
+    private val settling = mutableSetOf<String>()
+
     private var checkJob: Job? = null
     private var factsJob: Job? = null
 
@@ -137,7 +159,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _wallet.update { it.copy(address = address, facts = if (changed) FactsState.Idle else it.facts) }
             }
             .launchIn(viewModelScope)
-        viewModelScope.launch { seekerConnect.restore() }
+        viewModelScope.launch {
+            // An authorization from the devnet rounds cannot sign for mainnet: drop it, the user connects again.
+            val restored = seekerConnect.restore()
+            if (restored != null && restored.chain != CHAIN) seekerConnect.disconnect()
+        }
+        restoreStamps()
         refreshReceipts()
     }
 
@@ -257,6 +284,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * the server may have added a fingerprint or a follow-up since.
      */
     suspend fun load(id: String, emit: (ReceiptLoad) -> Unit) {
+        settle(id)
         val local = memory.value[id] ?: withContext(Dispatchers.IO) { store.load(id) }
         if (local != null) emit(ReceiptLoad.Ready(local))
         if (id in memory.value) return
@@ -272,20 +300,149 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Stamp
 
-    /**
-     * ROUND 1 STUB. Round 2 builds an SPL Memo transaction (`struk:v1:<hash>`) and sends it with
-     * `seekerConnect.signAndSendTransactions`. Here nothing is signed and nothing is sent: the call
-     * waits as a wallet round trip would, then reports success so the stamp moment can be judged.
-     * The slip prints "stub, nothing sent in round 1" where the signature will go.
-     */
-    fun stamp(id: String) {
-        val address = _wallet.value.address ?: return
-        if (_stamps.value[id] is StampState.Waiting) return
-        viewModelScope.launch {
-            _stamps.update { it + (id to StampState.Waiting) }
-            delay(1_200)
-            _stamps.update { it + (id to StampState.Stamped(address, fresh = true)) }
+    /** What is on disk while a stamp is with the wallet or unconfirmed, so a killed process can still resolve it. */
+    private data class Pending(val memo: String, val address: String, val lastValidBlockHeight: Long, val signature: String?)
+
+    private sealed interface Look {
+        data class There(val landed: Landed) : Look
+        data object Rejected : Look
+        data object Expired : Look
+        data object NotYet : Look
+    }
+
+    private fun savePending(id: String, p: Pending) {
+        val json = JSONObject().put("memo", p.memo).put("address", p.address).put("lastValid", p.lastValidBlockHeight).put("signature", p.signature ?: JSONObject.NULL)
+        prefs.edit().putString(KEY_PENDING + id, json.toString()).commit()
+    }
+
+    private fun readPending(id: String): Pending? = prefs.getString(KEY_PENDING + id, null)?.let {
+        val json = JSONObject(it)
+        Pending(json.getString("memo"), json.getString("address"), json.getLong("lastValid"), json.optString("signature").takeIf { s -> s.isNotEmpty() && !json.isNull("signature") })
+    }
+
+    private fun clearPending(id: String) = prefs.edit().remove(KEY_PENDING + id).apply()
+
+    private fun restoreStamps() {
+        val stamped = HashMap<String, StampState>()
+        for ((key, value) in prefs.all) {
+            if (key.startsWith(KEY_STAMP) && value is String) {
+                val json = JSONObject(value)
+                stamped[key.removePrefix(KEY_STAMP)] = StampState.Stamped(json.getString("address"), json.getString("signature"), json.optLong("slot"), json.optLong("ts"), fresh = false)
+            }
         }
+        _stamps.update { it + stamped }
+        prefs.all.keys.filter { it.startsWith(KEY_PENDING) }.forEach { settle(it.removePrefix(KEY_PENDING)) }
+    }
+
+    /**
+     * Sends the user's stamp: the memo `struk:v1:<hash>` from their wallet, on mainnet. Only the
+     * sheet's button calls this. The wallet signs and sends; struk then looks for the transaction
+     * itself and shows the stamp only once Solana has confirmed it.
+     */
+    fun stamp(host: ComponentActivity, id: String) {
+        val entry = peek(id) ?: return
+        val account = seekerConnect.authorization.value?.accounts?.firstOrNull() ?: return
+        val now = _stamps.value[id]
+        if (now is StampState.Wallet || now is StampState.Confirming || now is StampState.Stamped) return
+        val memo = MemoStamp.memo(entry.hash)
+        _stamps.update { it + (id to StampState.Wallet) }
+        host.lifecycleScope.launch {
+            // Before anything is built: a stamp that landed late, or from an earlier install, is not paid for twice.
+            val (earlier, blockhash) = try {
+                withContext(Dispatchers.IO) { StampRpc.findMemo(account.address, memo) to StampRpc.latestBlockhash() }
+            } catch (e: CancellationException) {
+                _stamps.update { it - id }
+                throw e
+            } catch (_: Exception) {
+                _stamps.update { it + (id to StampState.Failed(StampFailure.Unreachable)) }
+                return@launch
+            }
+            if (earlier != null) {
+                landed(id, account.address, earlier)
+                return@launch
+            }
+            val transaction = MemoStamp.unsigned(MemoStamp.message(account.publicKey, Base58.decode(blockhash.hash), memo))
+            val pending = Pending(memo, account.address, blockhash.lastValidBlockHeight, null)
+            savePending(id, pending)
+            try {
+                val options = SeekerSignAndSendOptions(blockhash.slot.toInt(), "confirmed", null, null, null)
+                val signatures = seekerConnect.signAndSendTransactions(host, listOf(transaction), options)
+                signatures.firstOrNull()?.takeIf { it.size == 64 }?.let { savePending(id, pending.copy(signature = Base58.encode(it))) }
+            } catch (e: SeekerConnectException) {
+                val why = when (e.code) {
+                    SeekerConnectException.Code.REQUEST_DECLINED, SeekerConnectException.Code.AUTHORIZATION_DECLINED -> StampFailure.Declined
+                    SeekerConnectException.Code.NO_WALLET_FOUND, SeekerConnectException.Code.ASSOCIATION_FAILED -> StampFailure.NoWallet
+                    // A closed session, a cancel or a wallet error can come after the wallet has sent: look before saying so.
+                    else -> null
+                }
+                if (why != null) {
+                    clearPending(id)
+                    _stamps.update { it + (id to StampState.Failed(why)) }
+                    return@launch
+                }
+            } catch (e: CancellationException) {
+                // The activity went away with the wallet in front; the marker on disk carries on.
+                settle(id)
+                throw e
+            } catch (_: Exception) {
+            }
+            settle(id)
+        }
+    }
+
+    /** Looks for a handed-over stamp until it is confirmed, has failed, or its blockhash can no longer land. */
+    private fun settle(id: String) {
+        val pending = readPending(id) ?: return
+        if (!settling.add(id)) return
+        _stamps.update { it + (id to StampState.Confirming) }
+        viewModelScope.launch {
+            try {
+                val giveUpAt = System.currentTimeMillis() + SETTLE_FOR_MS
+                while (true) {
+                    // An RPC that does not answer says nothing either way.
+                    val look = withContext(Dispatchers.IO) { runCatching { look(readPending(id) ?: pending) }.getOrNull() }
+                    when (look) {
+                        is Look.There -> return@launch landed(id, pending.address, look.landed)
+                        Look.Rejected, Look.Expired -> {
+                            clearPending(id)
+                            _stamps.update { it + (id to StampState.Failed(if (look == Look.Rejected) StampFailure.Rejected else StampFailure.Expired)) }
+                            return@launch
+                        }
+                        else -> Unit
+                    }
+                    // Still unknown: it stays "confirming", and the marker resumes the search on the next open.
+                    if (System.currentTimeMillis() > giveUpAt) return@launch
+                    delay(2_500)
+                }
+            } finally {
+                settling.remove(id)
+            }
+        }
+    }
+
+    private fun look(p: Pending): Look {
+        fun there(): Look? {
+            p.signature?.let { signature -> StampRpc.status(signature)?.let { return if (it.failed) Look.Rejected else Look.There(it) } }
+            return StampRpc.findMemo(p.address, p.memo)?.let { Look.There(it) }
+        }
+        there()?.let { return it }
+        // The RPC is a pool of nodes and its signature index can trail its block height, so "too
+        // late to land" waits a margin past the last valid block before it is believed.
+        if (StampRpc.blockHeight() <= p.lastValidBlockHeight + EXPIRY_MARGIN_BLOCKS) return Look.NotYet
+        // Past the last block it could land in: one more look, then it is certain.
+        return there() ?: Look.Expired
+    }
+
+    private fun landed(id: String, address: String, landed: Landed) {
+        val at = System.currentTimeMillis()
+        val json = JSONObject().put("signature", landed.signature).put("slot", landed.slot).put("address", address).put("ts", at)
+        prefs.edit().putString(KEY_STAMP + id, json.toString()).remove(KEY_PENDING + id).apply()
+        _stamps.update { it + (id to StampState.Stamped(address, landed.signature, landed.slot, at, fresh = true)) }
+    }
+
+    /** Clears a failure once it has been read, so the sheet offers the stamp again. */
+    fun stampFailureSeen(id: String) {
+        if (_stamps.value[id] is StampState.Failed) _stamps.update { it - id }
     }
 
     /** The stamp has landed once; a recomposition or a return to the screen shows it in place. */
@@ -296,12 +453,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Follow-ups
 
-    /**
-     * ROUND 1 STUB. Round 2 schedules the +1 h, +24 h and +7 d notifications with WorkManager. Here
-     * the choice is only remembered; the caller has already asked for the notification permission.
-     */
+    /** One unit of work per follow-up struk has not made yet; the caller has the notification permission. */
     fun scheduleFollowUps(id: String) {
-        val next = _notified.value + id
+        val entry = peek(id) ?: return
+        FollowUps.schedule(getApplication(), entry)
+        setNotified(_notified.value + id)
+    }
+
+    fun cancelFollowUps(id: String) {
+        FollowUps.cancel(getApplication(), id)
+        setNotified(_notified.value - id)
+    }
+
+    private fun setNotified(next: Set<String>) {
         _notified.value = next
         prefs.edit().putStringSet(KEY_NOTIFIED, next).apply()
     }
@@ -340,8 +504,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
-        /** The cluster a wallet stamp goes to. Round 1 proved connect and sign on devnet; see the report. */
-        const val CHAIN = "solana:devnet"
+        /** The cluster a wallet stamp goes to: mainnet, where struk's own fingerprints are. */
+        const val CHAIN = "solana:mainnet"
+        private const val KEY_STAMP = "stamp."
+        private const val KEY_PENDING = "pending."
+
+        /** How long one search runs. A blockhash lives about a minute, so this covers it with room. */
+        private const val SETTLE_FOR_MS = 180_000L
+        private const val EXPIRY_MARGIN_BLOCKS = 30L
         const val SHOW_AFTER_MS = 300L
         const val MIN_SHOWN_MS = 200L
         private const val KEY_NOTIFIED = "notified"

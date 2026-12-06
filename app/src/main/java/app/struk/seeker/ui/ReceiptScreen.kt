@@ -2,6 +2,20 @@
 
 package app.struk.seeker.ui
 
+import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.MutableState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import app.struk.seeker.StampFailure
+import app.struk.seeker.data.MemoStamp
+import app.struk.seeker.ui.theme.SurfaceShape
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -111,12 +125,14 @@ fun SlotFrame(
     title: String,
     onBack: () -> Unit,
     chrome: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable BoxScope.(bottomInset: Dp) -> Unit,
 ) {
     val c = strukColors
     Scaffold(
         containerColor = c.ground,
         contentWindowInsets = WindowInsets.safeDrawing,
+        bottomBar = bottomBar,
         topBar = {
             TopAppBar(
                 title = { Text(title, style = MaterialTheme.typography.titleMedium) },
@@ -131,7 +147,7 @@ fun SlotFrame(
         Box(
             Modifier
                 .fillMaxSize()
-                // Nothing sits under the navigation bar: the paper stops at its top edge.
+                // Nothing sits under the action bar or the navigation bar: the paper stops at their top edge.
                 .padding(top = inner.calculateTopPadding(), bottom = inner.calculateBottomPadding())
                 .padding(start = sides.calculateLeftPadding(direction), end = sides.calculateRightPadding(direction))
                 .consumeWindowInsets(inner)
@@ -228,13 +244,18 @@ fun ReceiptView(
     wallet: WalletUiState,
     stamp: StampState,
     notified: Boolean,
+    /** He checked this post himself: only then are follow-up notices offered. */
+    own: Boolean,
+    /** The stamp sheet, opened by the action bar. Its button is the only thing that sends. */
+    sheet: MutableState<Boolean>,
     onStamp: () -> Unit,
     onStampSettled: () -> Unit,
+    onStampFailureSeen: () -> Unit,
     onConnect: () -> Unit,
     onFollowUps: () -> Unit,
+    onCancelFollowUps: () -> Unit,
     arrival: Arrival? = null,
     paperModifier: Modifier = Modifier,
-    sheetOpenAtStart: Boolean = false,
     proofOpenAtStart: Boolean = false,
     scrollAtStart: Dp = 0.dp,
 ) {
@@ -282,7 +303,7 @@ fun ReceiptView(
     val stamped = stamp as? StampState.Stamped
     val press = remember(stamped != null) { Animatable(if (stamped?.fresh == true && !reduce) 0f else 1f) }
     val written = remember(stamped != null) { Animatable(if (stamped?.fresh == true && !reduce) 0f else 1f) }
-    var sheet by rememberSaveable { mutableStateOf(sheetOpenAtStart) }
+    var sheet by sheet
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val pressSpec = remember { MotionScheme.expressive().defaultSpatialSpec<Float>() }
     LaunchedEffect(stamped?.fresh) {
@@ -307,7 +328,7 @@ fun ReceiptView(
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) onFollowUps() else denied = true
     }
-    val pending = entry.receipt.atPostFdv != null && FOLLOW_AFTER_S.any { after -> entry.followups.none { it.afterS == after } }
+    val pending = own && entry.receipt.atPostFdv != null && FOLLOW_AFTER_S.any { after -> entry.followups.none { it.afterS == after } }
     val notify = when {
         !pending -> Notify.Hidden
         notified -> Notify.On
@@ -347,45 +368,29 @@ fun ReceiptView(
                         }
                     },
                 stampProgress = { i -> stamps.getOrNull(i)?.value ?: 1f },
-                userStamp = stamped?.let { UserStamp(it.address, press = { press.value }, written = { written.value }) },
+                userStamp = stamped?.let { UserStamp(it.address, it.signature, press = { press.value }, written = { written.value }) },
                 notify = notify,
                 onNotify = {
                     val granted = Build.VERSION.SDK_INT < 33 ||
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                     if (granted) onFollowUps() else permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 },
+                onStopNotify = onCancelFollowUps,
+                onNotifySettings = {
+                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                },
                 onOpen = { openLink(context, it) },
                 proofOpenAtStart = proofOpenAtStart,
             )
-            // The foot of the slip: actions appear once the paper is at rest.
-            Column(
-                Modifier.paperWidth().padding(top = 20.dp).graphicsLayer { alpha = if (rise.value < 1f) 0f else 1f },
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                InkButton(
-                    text = stringResource(
-                        when (stamp) {
-                            is StampState.Stamped -> R.string.action_stamp_done
-                            StampState.Waiting -> R.string.action_stamp_waiting
-                            StampState.None -> R.string.action_stamp
-                        },
-                    ),
-                    onClick = { if (wallet.address == null) sheet = true else onStamp() },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = stamp == StampState.None,
-                    accent = true,
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuietButton(stringResource(R.string.action_share), { shareReceipt(context, entry) }, Modifier.weight(1f), icon = StrukIcons.Share)
-                    QuietButton(stringResource(R.string.action_open_web), { openInBrowser(context, StrukApi.receiptUrl(entry.id)) }, Modifier.weight(1f), icon = StrukIcons.External)
-                }
-            }
         }
     }
 
     if (sheet) {
         ModalBottomSheet(
-            onDismissRequest = { sheet = false },
+            onDismissRequest = {
+                sheet = false
+                onStampFailureSeen()
+            },
             sheetState = sheetState,
             shape = RoundedCornerShape(topStart = SurfaceRadius, topEnd = SurfaceRadius),
             containerColor = c.paper,
@@ -398,7 +403,7 @@ fun ReceiptView(
     }
 }
 
-/** The connect step: what stamping writes, and Solana Mobile's own connect button while disconnected. */
+/** Says what stamping does and what it costs. Its button is the only place a stamp is sent from. */
 @Composable
 private fun StampSheet(entry: Entry, wallet: WalletUiState, stamp: StampState, onConnect: () -> Unit, onStamp: () -> Unit) {
     val c = strukColors
@@ -408,10 +413,33 @@ private fun StampSheet(entry: Entry, wallet: WalletUiState, stamp: StampState, o
         Hairline()
         Spacer(Modifier.height(10.dp))
         SlipRow(stringResource(R.string.sheet_memo), "struk:v1:" + Format.middle(entry.hash))
-        SlipRow(stringResource(R.string.sheet_network), stringResource(if (MainViewModel.CHAIN == "solana:mainnet") R.string.cluster_mainnet else R.string.cluster_devnet))
+        SlipRow(stringResource(R.string.sheet_network), stringResource(R.string.cluster_mainnet))
+        SlipRow(stringResource(R.string.sheet_fee), stringResource(R.string.sheet_fee_value, MemoStamp.FEE_SOL))
         if (wallet.address != null) SlipRow(stringResource(R.string.sheet_wallet), Format.middle(wallet.address))
         Spacer(Modifier.height(10.dp))
         Hairline()
+        val failure = (stamp as? StampState.Failed)?.why
+        val message = when {
+            stamp == StampState.Confirming -> stringResource(R.string.stamp_looking)
+            failure != null -> stringResource(
+                when (failure) {
+                    StampFailure.Declined -> R.string.stamp_failed_declined
+                    StampFailure.NoWallet -> R.string.stamp_failed_no_wallet
+                    StampFailure.Unreachable -> R.string.stamp_failed_unreachable
+                    StampFailure.Rejected -> R.string.stamp_failed_rejected
+                    StampFailure.Expired -> R.string.stamp_failed_expired
+                },
+            )
+            else -> null
+        }
+        if (message != null) {
+            Text(
+                message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (failure != null) c.bad else c.muted,
+                modifier = Modifier.padding(top = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         Spacer(Modifier.height(20.dp))
         if (wallet.address == null) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -419,15 +447,88 @@ private fun StampSheet(entry: Entry, wallet: WalletUiState, stamp: StampState, o
             }
         } else {
             InkButton(
-                stringResource(if (stamp == StampState.Waiting) R.string.action_stamp_waiting else R.string.action_stamp),
+                stringResource(
+                    when (stamp) {
+                        StampState.Wallet -> R.string.action_stamp_waiting
+                        StampState.Confirming -> R.string.action_stamp_confirming
+                        is StampState.Failed -> R.string.action_retry
+                        else -> R.string.action_stamp
+                    },
+                ),
                 onStamp,
                 Modifier.fillMaxWidth(),
-                enabled = stamp == StampState.None,
+                enabled = stamp == StampState.None || stamp is StampState.Failed,
                 accent = true,
             )
         }
     }
 }
+
+private val BarButton = 52.dp
+
+/**
+ * The result's actions, pinned above the navigation bar: the stamp as the one primary, share and
+ * open on web as icon buttons beside it. One row in every orientation, and the same height in
+ * every state. The primary only opens the sheet; once stamped it opens the transaction instead.
+ */
+@Composable
+fun ResultBar(entry: Entry, stamp: StampState, onStamp: () -> Unit, modifier: Modifier = Modifier) {
+    val c = strukColors
+    val context = LocalContext.current
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(c.ground)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Hairline()
+        Row(Modifier.paperWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val primary = Modifier.weight(1f).height(BarButton)
+            if (stamp is StampState.Stamped) {
+                QuietButton(
+                    stringResource(R.string.action_stamp_view),
+                    { stamp.signature?.let { openLink(context, explorerUrl(it)) } },
+                    primary,
+                    enabled = stamp.signature != null,
+                )
+            } else {
+                InkButton(
+                    stringResource(
+                        when (stamp) {
+                            StampState.Wallet -> R.string.action_stamp_waiting
+                            StampState.Confirming -> R.string.action_stamp_confirming
+                            else -> R.string.action_stamp
+                        },
+                    ),
+                    onStamp,
+                    primary,
+                    accent = true,
+                )
+            }
+            BarIcon(StrukIcons.Share, stringResource(R.string.action_share)) { shareReceipt(context, entry) }
+            BarIcon(StrukIcons.External, stringResource(R.string.action_open_web)) { openInBrowser(context, StrukApi.receiptUrl(entry.id)) }
+        }
+    }
+}
+
+@Composable
+private fun BarIcon(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val c = strukColors
+    Box(
+        Modifier
+            .size(BarButton)
+            .clip(SurfaceShape)
+            .border(1.dp, c.outline, SurfaceShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, Modifier.size(20.dp), tint = c.ink)
+    }
+}
+
+fun explorerUrl(signature: String) = "https://explorer.solana.com/tx/$signature"
 
 const val ARRIVAL_MS = 280
 const val STAMP_MS = 160

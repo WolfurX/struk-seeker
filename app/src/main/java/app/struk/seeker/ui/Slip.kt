@@ -55,6 +55,8 @@ enum class Notify { Offer, On, Denied, Hidden }
 /** The user's own stamp as the slip draws it. */
 data class UserStamp(
     val address: String,
+    /** The transaction on Solana; null only in the debug fixture state. */
+    val signature: String?,
     /** 0 to 1 and a little past: the press. */
     val press: () -> Float = { 1f },
     /** 0 to 1: how much of the signature line is written. */
@@ -194,6 +196,8 @@ fun ReceiptPaper(
     userStamp: UserStamp? = null,
     notify: Notify = Notify.Hidden,
     onNotify: () -> Unit = {},
+    onStopNotify: () -> Unit = {},
+    onNotifySettings: () -> Unit = {},
     onOpen: (String) -> Unit = {},
     proofOpenAtStart: Boolean = false,
 ) {
@@ -259,8 +263,14 @@ fun ReceiptPaper(
         }
         when (notify) {
             Notify.Offer -> SlipLink(stringResource(R.string.since_notify), onNotify, Modifier.padding(top = 10.dp).offset(x = (-4).dp))
-            Notify.On -> Note(stringResource(R.string.since_notify_on), modifier = Modifier.padding(top = 8.dp))
-            Notify.Denied -> Note(stringResource(R.string.since_notify_denied), modifier = Modifier.padding(top = 8.dp))
+            Notify.On -> {
+                Note(stringResource(R.string.since_notify_on), modifier = Modifier.padding(top = 8.dp))
+                SlipLink(stringResource(R.string.since_notify_stop), onStopNotify, Modifier.padding(top = 10.dp).offset(x = (-4).dp))
+            }
+            Notify.Denied -> {
+                Note(stringResource(R.string.since_notify_denied), modifier = Modifier.padding(top = 8.dp))
+                SlipLink(stringResource(R.string.since_notify_settings), onNotifySettings, Modifier.padding(top = 10.dp).offset(x = (-4).dp))
+            }
             Notify.Hidden -> Unit
         }
 
@@ -289,12 +299,17 @@ fun ReceiptPaper(
             Hairline()
             Spacer(Modifier.height(10.dp))
             SlipRow(stringResource(R.string.fingerprint_your_wallet), Format.middle(userStamp.address))
-            val line = stringResource(R.string.fingerprint_stub)
-            SlipRow(stringResource(R.string.fingerprint_signature)) {
-                Box(contentAlignment = Alignment.TopEnd) {
-                    // The full line holds the width; the written part is what shows.
-                    Text(line, style = SlipType.body, color = Color.Transparent, textAlign = TextAlign.End)
-                    Text(line.take((line.length * userStamp.written()).toInt()), style = SlipType.body, color = c.ink, textAlign = TextAlign.Start, modifier = Modifier.matchParentSize())
+            val signature = userStamp.signature
+            if (signature != null) {
+                // The signature is written out as the stamp lands; it opens the transaction.
+                val short = Format.middle(signature)
+                SlipRow(stringResource(R.string.fingerprint_signature)) {
+                    LinkValue(
+                        short.take((short.length * userStamp.written()).toInt().coerceAtLeast(1)),
+                        signature,
+                        stringResource(R.string.fingerprint_open_explorer),
+                        onOpen = { onOpen(explorerUrl(signature)) },
+                    )
                 }
             }
         }

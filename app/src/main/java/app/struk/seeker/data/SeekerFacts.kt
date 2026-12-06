@@ -58,7 +58,11 @@ object SeekerRpc {
         optJSONObject("account")?.optJSONObject("data")?.optJSONObject("parsed")?.optJSONObject("info")
 
     /** One JSON-RPC call; returns its `result` object. Anything else throws, and the screen offers "Read again". */
-    private fun call(method: String, params: JSONArray): JSONObject {
+    private fun call(method: String, params: JSONArray): JSONObject =
+        checkNotNull(answer(method, params).optJSONObject("result")) { "rpc result is not an object" }
+
+    /** One JSON-RPC call; returns the whole answer once it carries a `result`. */
+    internal fun answer(method: String, params: JSONArray): JSONObject {
         val body = JSONObject().put("jsonrpc", "2.0").put("id", 1).put("method", method).put("params", params).toString().toByteArray()
         val conn = URL(ENDPOINT).openConnection() as HttpURLConnection
         try {
@@ -70,7 +74,8 @@ object SeekerRpc {
             conn.outputStream.use { it.write(body) }
             check(conn.responseCode == 200) { "rpc status ${conn.responseCode}" }
             val answer = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-            return checkNotNull(answer.optJSONObject("result")) { "rpc error ${answer.opt("error")}" }
+            check(answer.has("result")) { "rpc error ${answer.opt("error")}" }
+            return answer
         } finally {
             conn.disconnect()
         }

@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
             StrukTheme {
                 val debug by viewModel.debug.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalReduceMotion provides (debug.reduceMotion ?: animationsRemoved)) {
-                    StrukApp(viewModel, onConnect = { viewModel.connect(this) })
+                    StrukApp(viewModel, onConnect = { viewModel.connect(this) }, onStamp = { id -> viewModel.stamp(this, id) })
                 }
                 // Once, at the root: the only place a connect failure is shown.
                 SeekerConnectDialogs(viewModel.dialogs)

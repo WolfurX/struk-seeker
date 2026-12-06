@@ -152,8 +152,15 @@
     <string name="since_no_price">no price</string>
     <string name="since_quiet">no trade since the post</string>
     <string name="since_notify">Notify me when struk checks back</string>
-    <string name="since_notify_on">Notifications are on for this check.</string>
-    <string name="since_notify_denied">Notifications are off for struk. Allow them in system settings to hear how the token does.</string>
+    <string name="since_notify_on">struk will notify you when it checks back.</string>
+    <string name="since_notify_denied">Notifications are off for struk.</string>
+    <string name="since_notify_stop">Stop notifications</string>
+    <string name="since_notify_settings">Open notification settings</string>
+    <string name="notice_followup">%1$s, %2$s: market cap %3$s, %4$s</string>
+    <string name="notice_no_price">%1$s, %2$s: no price to show</string>
+    <string name="notice_up">up %1$s</string>
+    <string name="notice_lost">lost %1$s</string>
+    <string name="notice_flat">unchanged</string>
 
     <string name="section_fingerprint">Fingerprint</string>
     <string name="fingerprint_by_struk">A fingerprint of every result is saved on Solana, so a later edit would show.</string>
@@ -165,7 +172,6 @@
     <string name="fingerprint_your_wallet">Your wallet</string>
     <string name="fingerprint_stamped_by_you">Stamped by you</string>
     <!-- Round 1 only: the wallet transaction is a stub, and the slip says so. -->
-    <string name="fingerprint_stub">stub, nothing sent in round 1</string>
 
     <string name="proof_title">Proof and technical details</string>
     <string name="proof_show">Show proof and technical details</string>
@@ -190,7 +196,8 @@
 
     <string name="action_stamp">Stamp with my wallet</string>
     <string name="action_stamp_waiting">Waiting for your wallet</string>
-    <string name="action_stamp_done">Stamped with your wallet</string>
+    <string name="action_stamp_confirming">Confirming on Solana</string>
+    <string name="action_stamp_view">View my stamp</string>
     <string name="action_share">Share result</string>
     <string name="action_open_web">Open on web</string>
     <string name="share_title">struk check of %1$s</string>
@@ -207,10 +214,18 @@
 
     <!-- Stamp sheet -->
     <string name="sheet_title">Stamp this result</string>
-    <string name="sheet_body">Stamping writes this result\'s fingerprint to Solana as a short note signed by your wallet.</string>
+    <string name="sheet_body">This writes this result\'s fingerprint to Solana from your wallet.</string>
     <string name="sheet_memo">Note</string>
     <string name="sheet_network">Network</string>
     <string name="sheet_wallet">Wallet</string>
+    <string name="sheet_fee">Network fee</string>
+    <string name="sheet_fee_value">about %1$s SOL</string>
+    <string name="stamp_looking">Looking for your stamp on Solana. This can take a minute.</string>
+    <string name="stamp_failed_declined">Not stamped. The request was declined in the wallet.</string>
+    <string name="stamp_failed_no_wallet">Not stamped. No wallet app answered.</string>
+    <string name="stamp_failed_unreachable">Not stamped. Solana could not be reached, so nothing was sent.</string>
+    <string name="stamp_failed_rejected">Not stamped. Solana rejected the transaction.</string>
+    <string name="stamp_failed_expired">Not stamped. The transaction never reached Solana, so no fee was taken.</string>
 
     <!-- Wallet -->
     <string name="wallet_title">Wallet</string>

@@ -18,6 +18,14 @@ android {
     }
 
     buildTypes {
+        // LOCAL ONLY, never for the store: the release build's optimisation (R8, not debuggable)
+        // signed with the debug key and carrying the debug fixture hooks, so motion can be judged
+        // on the phone at release speed. `gradle assemblePerf`.
+        create("perf") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -25,6 +33,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+    sourceSets {
+        getByName("perf") {
+            kotlin.srcDir("src/debug/java")
+            assets.srcDir("src/debug/assets")
         }
     }
     compileOptions {
@@ -48,6 +62,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.multimult)
     implementation(libs.seeker.connect)
     implementation(libs.seeker.connect.compose)

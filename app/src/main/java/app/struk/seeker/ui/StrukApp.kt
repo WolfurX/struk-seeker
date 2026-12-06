@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +59,7 @@ private fun NavBackStackEntry.isCheck() = destination.route == CHECK
  * of place is a cut.
  */
 @Composable
-fun StrukApp(vm: MainViewModel, onConnect: () -> Unit) {
+fun StrukApp(vm: MainViewModel, onConnect: () -> Unit, onStamp: (String) -> Unit) {
     val nav = rememberNavController()
     val form by vm.form.collectAsStateWithLifecycle()
     val phase by vm.phase.collectAsStateWithLifecycle()
@@ -149,7 +150,12 @@ fun StrukApp(vm: MainViewModel, onConnect: () -> Unit) {
                 }
                 BackHandler(onBack = leave)
                 val entry = arrived
-                SlotFrame(stringResource(if (entry == null) R.string.checking_title else R.string.receipt_title), leave) { bottomInset ->
+                val sheet = rememberSaveable { mutableStateOf(debug.sheet) }
+                SlotFrame(
+                    stringResource(if (entry == null) R.string.checking_title else R.string.receipt_title),
+                    leave,
+                    bottomBar = { if (entry != null) ResultBar(entry, stamps[entry.id] ?: StampState.None, onStamp = { sheet.value = true }) },
+                ) { bottomInset ->
                     if (entry == null) {
                         if (phase == CheckPhase.Running) {
                             PrintingWait(stringResource(R.string.checking_status), stringResource(R.string.checking_support), bottomInset, strip, onCancel = leave)
@@ -161,12 +167,16 @@ fun StrukApp(vm: MainViewModel, onConnect: () -> Unit) {
                             wallet = wallet,
                             stamp = stamps[entry.id] ?: StampState.None,
                             notified = entry.id in notified,
-                            onStamp = { vm.stamp(entry.id) },
+                            // A result that has just printed is his own check.
+                            own = debug.own ?: true,
+                            sheet = sheet,
+                            onStamp = { onStamp(entry.id) },
                             onStampSettled = { vm.stampSettled(entry.id) },
+                            onStampFailureSeen = { vm.stampFailureSeen(entry.id) },
                             onConnect = onConnect,
                             onFollowUps = { vm.scheduleFollowUps(entry.id) },
+                            onCancelFollowUps = { vm.cancelFollowUps(entry.id) },
                             arrival = remember(entry.id) { Arrival(strip.px, debug.arrivalProgress) },
-                            sheetOpenAtStart = debug.sheet,
                             proofOpenAtStart = debug.proof,
                             scrollAtStart = debug.scrollDp.dp,
                         )
@@ -197,7 +207,14 @@ fun StrukApp(vm: MainViewModel, onConnect: () -> Unit) {
                 val chrome = Modifier
                     .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
                     .animateEnterExit(fadeIn(effects), fadeOut(effects))
-                SlotFrame(stringResource(R.string.receipt_title), { nav.popBackStack() }, chrome) { bottomInset ->
+                val sheet = rememberSaveable { mutableStateOf(debug.sheet) }
+                SlotFrame(
+                    stringResource(R.string.receipt_title),
+                    { nav.popBackStack() },
+                    chrome,
+                    // Every result keeps the bar, his own check or one opened from a link.
+                    bottomBar = { (load as? ReceiptLoad.Ready)?.let { ResultBar(it.entry, stamps[id] ?: StampState.None, onStamp = { sheet.value = true }, modifier = chrome) } },
+                ) { bottomInset ->
                     when (val state = load) {
                         ReceiptLoad.Loading -> if (slow) PrintingWait(stringResource(R.string.fetching_status), null, bottomInset, strip, onCancel = null)
                         is ReceiptLoad.Failed -> Column(
@@ -213,10 +230,14 @@ fun StrukApp(vm: MainViewModel, onConnect: () -> Unit) {
                             wallet = wallet,
                             stamp = stamps[id] ?: StampState.None,
                             notified = id in notified,
-                            onStamp = { vm.stamp(id) },
+                            own = debug.own ?: receipts.any { it.id == id },
+                            sheet = sheet,
+                            onStamp = { onStamp(id) },
                             onStampSettled = { vm.stampSettled(id) },
+                            onStampFailureSeen = { vm.stampFailureSeen(id) },
                             onConnect = onConnect,
                             onFollowUps = { vm.scheduleFollowUps(id) },
+                            onCancelFollowUps = { vm.cancelFollowUps(id) },
                             paperModifier = if (reduce) Modifier else Modifier.sharedBounds(
                                 rememberSharedContentState("receipt-$id"),
                                 animatedVisibilityScope = this@composable,
@@ -225,7 +246,6 @@ fun StrukApp(vm: MainViewModel, onConnect: () -> Unit) {
                                 boundsTransform = { _, _ -> spatial },
                                 resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
                             ),
-                            sheetOpenAtStart = debug.sheet,
                             proofOpenAtStart = debug.proof,
                             scrollAtStart = debug.scrollDp.dp,
                         )
