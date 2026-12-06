@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon layer: the receipt silhouette with its three lines cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.1769"
+        android:scaleY="0.1769"
+        android:translateX="8.72"
+        android:translateY="8.19">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M156,112h200v272l-25,22l-25,-22l-25,22l-25,-22l-25,22l-25,-22l-25,22l-25,-22zM188,160h136v18h-136zM188,208h136v18h-136zM188,256h84v18h-84z" />
+    </group>
+</vector>

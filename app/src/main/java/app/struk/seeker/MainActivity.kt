@@ -1,122 +1,88 @@
 package app.struk.seeker
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import app.struk.seeker.ui.theme.KotlinComposeMinimalTheme
-import com.solanamobile.seekerconnect.compose.SeekerConnectButton
+import app.struk.seeker.data.StrukApi
+import app.struk.seeker.ui.LocalReduceMotion
+import app.struk.seeker.ui.StrukApp
+import app.struk.seeker.ui.theme.StrukTheme
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogs
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: MainViewModel by viewModels()
+    private var animationsRemoved by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // With three-button navigation the system lays a scrim behind the buttons; the ground is
+        // already plain there and nothing scrolls under it, so the scrim only shows as a band.
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        createFollowUpChannel()
+        if (savedInstanceState == null) handle(intent)
 
         setContent {
-            KotlinComposeMinimalTheme {
-                val viewModel: MainViewModel = viewModel()
-                val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    WalletScreen(
-                        state = state,
-                        onConnect = { viewModel.connect(this) },
-                        onSignMessage = { viewModel.signMessage(this, "Hello from Kotlin Compose Minimal!") },
-                        onDisconnect = { viewModel.disconnect() },
-                        modifier = Modifier.padding(innerPadding),
-                    )
+            StrukTheme {
+                val debug by viewModel.debug.collectAsStateWithLifecycle()
+                CompositionLocalProvider(LocalReduceMotion provides (debug.reduceMotion ?: animationsRemoved)) {
+                    StrukApp(viewModel, onConnect = { viewModel.connect(this) })
                 }
+                // Once, at the root: the only place a connect failure is shown.
                 SeekerConnectDialogs(viewModel.dialogs)
             }
         }
     }
-}
 
-@Composable
-fun WalletScreen(
-    state: WalletUiState,
-    onConnect: () -> Unit,
-    onSignMessage: () -> Unit,
-    onDisconnect: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = "Kotlin Compose Minimal + Seeker Connect",
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-        )
-        if (state.address == null) {
-            SeekerConnectButton(onClick = onConnect, enabled = !state.isLoading)
-        } else {
-            Text(
-                text = "Connected: ${state.address.take(4)}…${state.address.takeLast(4)}",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Button(onClick = onSignMessage, enabled = !state.isLoading) {
-                Text("Sign message")
+    override fun onResume() {
+        super.onResume()
+        // "Remove animations" sets the animator duration scale to 0.
+        animationsRemoved = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handle(intent)
+    }
+
+    /** Text shared in, a receipt link, the "Check a pitch" shortcut; debug builds add fixture extras. */
+    private fun handle(intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let {
+                viewModel.share(it)
+                viewModel.requestRoute("check")
             }
-            OutlinedButton(onClick = onDisconnect, enabled = !state.isLoading) {
-                Text("Disconnect")
+            Intent.ACTION_VIEW -> StrukApi.receiptId(intent.data?.path)?.let { viewModel.requestRoute("receipt/$it") }
+            ACTION_CHECK -> {
+                viewModel.focusPitch()
+                viewModel.requestRoute("check")
             }
         }
-        state.message?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-            )
-        }
+        DebugHooks.handle(this, intent, viewModel)
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun WalletScreenDisconnectedPreview() {
-    KotlinComposeMinimalTheme {
-        WalletScreen(
-            state = WalletUiState(),
-            onConnect = {},
-            onSignMessage = {},
-            onDisconnect = {},
-        )
+    /** The channel follow-up notices will use (round 2 posts them). Creating it asks for nothing. */
+    private fun createFollowUpChannel() {
+        val channel = NotificationChannel(CHANNEL_FOLLOW_UPS, getString(R.string.channel_followups), NotificationManager.IMPORTANCE_DEFAULT)
+        channel.description = getString(R.string.channel_followups_description)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun WalletScreenConnectedPreview() {
-    KotlinComposeMinimalTheme {
-        WalletScreen(
-            state = WalletUiState(address = "Ho5vmods3ZvjAegHJ8mZTnDa1zbp2Rw4HDNy8Ni2bjfU"),
-            onConnect = {},
-            onSignMessage = {},
-            onDisconnect = {},
-        )
+    companion object {
+        const val ACTION_CHECK = "app.struk.seeker.action.CHECK"
+        const val CHANNEL_FOLLOW_UPS = "followups"
     }
 }

@@ -1,3 +1,234 @@
 <resources>
-    <string name="app_name">struk</string>
+    <!-- Wording follows struk's site (commit ef16fd7): post, claim, check, result; plain words, no trader jargon. -->
+    <string name="app_name" translatable="false">struk</string>
+    <string name="shortcut_check">Check a post</string>
+
+    <!-- Top bar -->
+    <string name="action_back">Go back</string>
+    <string name="action_wallet">Open wallet</string>
+
+    <!-- Check -->
+    <string name="check_headline">Fact checker for crypto KOLs.</string>
+    <string name="check_lede">Paste a post about a Solana token. struk checks its claims against on-chain data, then follows the price for a week.</string>
+
+    <string name="check_pitch_label">Telegram post link, or the text of any post</string>
+    <string name="check_pitch_placeholder">https://t.me/channel/123</string>
+    <string name="check_link_support">A Telegram link is read from Telegram itself and joins struk\'s public list. Pasted text stays off the list.</string>
+    <string name="check_paste">Paste text</string>
+    <string name="check_clear_pitch">Clear the box</string>
+    <string name="check_count">%1$s of 6,000 characters</string>
+    <string name="check_too_long">%1$s of 6,000 characters. Shorten the text to check it.</string>
+    <string name="check_button">Check post</string>
+    <string name="receipts_title">Your checks</string>
+    <string name="receipts_empty">No checks yet. Check a post and its result is kept here.</string>
+    <string name="receipts_no_figure">No claim</string>
+    <string name="receipts_row_description">Open the result for %1$s, %2$s, %3$s</string>
+
+    <!-- Check errors: what happened, then what to do -->
+    <string name="err_rate_caller">That is 5 checks in 10 minutes, the limit for one person. Try again in %1$d min.</string>
+    <string name="err_daily">Today\'s checks are used up. The count starts again at 00:00 UTC, so try again after that.</string>
+    <string name="err_no_token">The post needs a Solana token address and a dollar figure. Paste the whole post and check again.</string>
+    <string name="err_too_long">The text is longer than 6,000 characters. Shorten it and check again.</string>
+    <string name="err_no_text">There is nothing to check yet. Paste a Telegram link or the text of the post.</string>
+    <string name="err_only_telegram">Only Telegram links can be opened. For a post from anywhere else, paste its text.</string>
+    <string name="err_telegram_missing">Telegram shows no text message at that link. The channel has to be public, so paste the text of the post instead.</string>
+    <string name="err_telegram_edited">That message was edited after it was posted, so its text no longer belongs to its time. Paste the text as you saw it.</string>
+    <string name="err_server">struk\'s server could not answer (status %1$d). Try again in a minute.</string>
+    <string name="err_offline">struk could not be reached. Check the connection and try again.</string>
+    <string name="err_timeout">The check took longer than a minute and was stopped. Try again.</string>
+    <string name="err_other">This post could not be checked: %1$s. Change the post and try again.</string>
+    <string name="err_receipt_missing">There is no result at that link. Check the link and open it again.</string>
+    <string name="err_receipt_offline">The result could not be loaded. Check the connection and try again.</string>
+    <string name="action_retry">Try again</string>
+
+    <!-- Checking -->
+    <string name="checking_title">Checking</string>
+    <string name="checking_status">Checking against CoinGecko</string>
+    <string name="checking_support">This usually takes 5 to 20 seconds.</string>
+    <string name="checking_cancel">Cancel check</string>
+    <string name="fetching_status">Loading the result</string>
+
+    <!-- Receipt -->
+    <string name="receipt_title">Result</string>
+    <string name="receipt_mint">Token address</string>
+    <string name="receipt_from">By</string>
+    <string name="receipt_posted">Posted</string>
+    <string name="receipt_checked">Checked</string>
+    <string name="receipt_token">Token</string>
+    <string name="receipt_cap_then">Market cap then</string>
+    <string name="receipt_no_trade">no trade on record</string>
+    <string name="receipt_pasted">pasted text</string>
+    <string name="receipt_open_post">Open the post by %1$s</string>
+
+    <!-- One plain sentence on how the post held up (the site's verdict sentence). -->
+    <string name="summary_none">This post makes no claim that can be checked.</string>
+    <string name="summary_one_withdrawn">The finding on the one claim in this post was withdrawn.</string>
+    <string name="summary_one">The one claim in this post %1$s.</string>
+    <string name="summary_one_matches">matches the data</string>
+    <string name="summary_one_off">is off</string>
+    <string name="summary_one_far_off">is far off</string>
+    <string name="summary_one_no_match">does not match the data</string>
+    <string name="summary_one_unchecked">could not be checked</string>
+    <string name="summary_all">All %1$d claims in this post match the data.</string>
+    <string name="summary_mixed">%1$d claims in this post: %2$s.</string>
+    <plurals name="summary_part_match">
+        <item quantity="one">%1$d matches the data</item>
+        <item quantity="other">%1$d match the data</item>
+    </plurals>
+    <plurals name="summary_part_wrong">
+        <item quantity="one">%1$d does not</item>
+        <item quantity="other">%1$d do not</item>
+    </plurals>
+    <plurals name="summary_part_wrong_alone">
+        <item quantity="one">%1$d does not match the data</item>
+        <item quantity="other">%1$d do not match the data</item>
+    </plurals>
+    <string name="summary_part_unchecked">%1$d could not be checked</string>
+    <string name="summary_part_withdrawn">%1$d withdrawn</string>
+
+    <string name="section_claims">The claims</string>
+    <string name="claims_none">No checkable claim in the post.</string>
+    <string name="claim_said">Said</string>
+    <string name="claim_saw_coingecko">Data shows</string>
+    <string name="claim_no_figure">no data to compare with</string>
+    <string name="claim_flag_yes">yes</string>
+    <string name="claim_mint_still_set">no, more tokens can still be minted</string>
+    <string name="claim_freeze_still_set">no, wallets can still be frozen</string>
+    <string name="claim_range">%1$s to %2$s</string>
+    <string name="claim_withdrawn_reason">Withdrawn: %1$s</string>
+    <string name="kind_market_cap">Market cap</string>
+    <string name="kind_liquidity">Liquidity</string>
+    <string name="kind_volume_24h">24 h volume</string>
+    <string name="kind_holders">Holders</string>
+    <string name="kind_top10_pct">Top 10 holders\' share</string>
+    <string name="kind_mint_revoked">Mint revoked</string>
+    <string name="kind_freeze_revoked">Freeze revoked</string>
+    <string name="kind_other">Claim</string>
+    <string name="verdict_matches">Matches</string>
+    <string name="verdict_off">Off</string>
+    <string name="verdict_far_off">Far off</string>
+    <string name="verdict_no_match">Does not match</string>
+    <string name="verdict_unverifiable">Not checkable</string>
+    <string name="verdict_withdrawn">Withdrawn</string>
+    <string name="note_last_trade">last trade %1$s before the post</string>
+    <string name="note_5min">in the 5 min before the post</string>
+    <string name="note_5min_swing">in the 5 min before the post, it moved %1$sx in that time; %2$s at the minute of the post</string>
+    <string name="note_24h">in the 24 h before the post, largest pool</string>
+    <string name="note_at_check">checked %1$s after the post</string>
+    <string name="note_too_late">checked %1$s after the post, too late to judge</string>
+    <string name="span_s">%1$d s</string>
+    <string name="span_min">%1$d min</string>
+    <string name="span_h">%1$d h</string>
+    <string name="span_d">%1$d d</string>
+
+    <string name="section_copycat">Possible copycat</string>
+    <string name="copycat_line">This may be a copy of an older %1$s with a %2$s market cap.</string>
+
+    <string name="section_solana">On Solana</string>
+    <string name="solana_mint_authority">Mint authority</string>
+    <string name="solana_freeze_authority">Freeze authority</string>
+    <string name="solana_no_one">none</string>
+    <string name="solana_supply">Supply</string>
+    <string name="solana_supply_note">CoinGecko lists %1$s</string>
+    <string name="solana_program">Program</string>
+    <string name="solana_read_at">Read at</string>
+    <string name="solana_slot">slot %1$s</string>
+
+    <string name="section_since">What the token did next</string>
+    <plurals name="since_later_minutes">
+        <item quantity="one">%1$d minute later</item>
+        <item quantity="other">%1$d minutes later</item>
+    </plurals>
+    <plurals name="since_later_hours">
+        <item quantity="one">%1$d hour later</item>
+        <item quantity="other">%1$d hours later</item>
+    </plurals>
+    <plurals name="since_later_days">
+        <item quantity="one">%1$d day later</item>
+        <item quantity="other">%1$d days later</item>
+    </plurals>
+    <string name="since_due">due %1$s</string>
+    <string name="since_no_price_at_post">no price at the post</string>
+    <string name="since_no_price">no price</string>
+    <string name="since_quiet">no trade since the post</string>
+    <string name="since_notify">Notify me when struk checks back</string>
+    <string name="since_notify_on">Notifications are on for this check.</string>
+    <string name="since_notify_denied">Notifications are off for struk. Allow them in system settings to hear how the token does.</string>
+
+    <string name="section_fingerprint">Fingerprint</string>
+    <string name="fingerprint_by_struk">A fingerprint of every result is saved on Solana, so a later edit would show.</string>
+    <string name="fingerprint_queued">queued, written within a few minutes</string>
+    <string name="fingerprint_signature">Signature</string>
+    <string name="fingerprint_slot">Slot</string>
+    <string name="fingerprint_sha" translatable="false">SHA-256</string>
+    <string name="fingerprint_open_explorer">Open the signature in Solana Explorer</string>
+    <string name="fingerprint_your_wallet">Your wallet</string>
+    <string name="fingerprint_stamped_by_you">Stamped by you</string>
+    <!-- Round 1 only: the wallet transaction is a stub, and the slip says so. -->
+    <string name="fingerprint_stub">stub, nothing sent in round 1</string>
+
+    <string name="proof_title">Proof and technical details</string>
+    <string name="proof_show">Show proof and technical details</string>
+    <string name="proof_hide">Hide proof and technical details</string>
+    <string name="proof_receipt">Receipt</string>
+    <string name="proof_cap">Market cap</string>
+    <string name="proof_cap_definition">price times total supply (fully diluted value)</string>
+    <string name="proof_same_symbol">Same symbol</string>
+    <string name="proof_same_symbol_lead">%1$d other Solana tokens trade as %2$s. The largest:</string>
+    <string name="proof_same_symbol_none">None of them looks like an original being copied.</string>
+    <string name="proof_same_symbol_item">%1$s market cap, first pool %2$s</string>
+    <string name="proof_unknown">unknown</string>
+    <string name="proof_followups">Follow-up records</string>
+    <string name="proof_followup_item">recorded %1$s</string>
+    <string name="proof_sources">CoinGecko API calls behind this result</string>
+    <string name="proof_source_answered">answered %1$s</string>
+    <string name="proof_solana">Solana</string>
+    <string name="proof_post_text">Post text</string>
+    <string name="proof_post_text_note">SHA-256 of the text; the text itself is not stored</string>
+    <string name="cluster_mainnet">Solana mainnet</string>
+    <string name="cluster_devnet">Solana devnet</string>
+
+    <string name="action_stamp">Stamp with my wallet</string>
+    <string name="action_stamp_waiting">Waiting for your wallet</string>
+    <string name="action_stamp_done">Stamped with your wallet</string>
+    <string name="action_share">Share result</string>
+    <string name="action_open_web">Open on web</string>
+    <string name="share_title">struk check of %1$s</string>
+    <string name="attribution">Data provided by CoinGecko</string>
+
+    <!-- Copy -->
+    <string name="copy_value">Copy %1$s</string>
+    <string name="copy_done">Copied</string>
+    <string name="copy_label_mint">token address</string>
+    <string name="copy_label_authority">authority address</string>
+    <string name="copy_label_sha">fingerprint</string>
+    <string name="copy_label_wallet">wallet address</string>
+    <string name="copy_label_post_hash">post text fingerprint</string>
+
+    <!-- Stamp sheet -->
+    <string name="sheet_title">Stamp this result</string>
+    <string name="sheet_body">Stamping writes this result\'s fingerprint to Solana as a short note signed by your wallet.</string>
+    <string name="sheet_memo">Note</string>
+    <string name="sheet_network">Network</string>
+    <string name="sheet_wallet">Wallet</string>
+
+    <!-- Wallet -->
+    <string name="wallet_title">Wallet</string>
+    <string name="wallet_disconnected">Connect a wallet to stamp results with your own signature.</string>
+    <string name="wallet_address">Address</string>
+    <string name="wallet_sgt">Seeker Genesis Token</string>
+    <string name="wallet_sgt_held">held</string>
+    <string name="wallet_sgt_none">not held</string>
+    <string name="wallet_skr">SKR balance</string>
+    <string name="wallet_skr_amount">%1$s SKR</string>
+    <string name="wallet_reading">reading</string>
+    <string name="wallet_unread">not read</string>
+    <string name="wallet_read_at">Read from Solana mainnet at slot %1$s</string>
+    <string name="wallet_read_failed">Solana mainnet did not answer. Read again in a moment.</string>
+    <string name="wallet_read_again">Read again</string>
+    <string name="wallet_disconnect">Disconnect wallet</string>
+
+    <!-- Notifications -->
+    <string name="channel_followups">Follow-ups</string>
+    <string name="channel_followups_description">How a token did 1 hour, 24 hours and 7 days after the post</string>
 </resources>

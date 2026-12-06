@@ -1,0 +1,152 @@
+{
+ "anchor": {
+  "cluster": "mainnet-beta",
+  "memo": "struk:v1:9e41c07ab3d25f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f",
+  "payer": "6iEXfUYoumim6yKHZpuDMvyeZWbsH6gWTaEjonDwQwpe",
+  "signature": "5VCfEzmKA8d2ugZVRV2F29vbb4JMVVTFKHzSz2EW1ZWtFLfjWAJGemYwh4NYyv76mceqEUb3oYy6QmaznyUL1nd3",
+  "slot": 477991002
+ },
+ "corrections": [
+  {
+   "kind": "liquidity",
+   "note": "the pool read was a different pair; withdrawn 2026-12-06"
+  }
+ ],
+ "followups": [],
+ "hash": "9e41c07ab3d25f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f",
+ "receipt": {
+  "at_post": {
+   "fdv_usd": null,
+   "last_trade_age_s": null
+  },
+  "checked_ts": 1796520095,
+  "claims_dropped": 0,
+  "findings": [
+   {
+    "basis": "at_post",
+    "claimed": 123456789012.0,
+    "kind": "market_cap",
+    "lag_s": 30,
+    "observed": {
+     "low": 98765432109.0,
+     "high": 123456789012.0
+    },
+    "quote": "MC $123.4B and climbing every single minute, liquidity locked forever, top 10 holders only 3.1%, mint and freeze revoked, 480,000 holders already in, do not miss the next leg up from here frens ok xxx",
+    "verdict": "matches"
+   },
+   {
+    "basis": "at_post",
+    "claimed": 2400000.0,
+    "kind": "liquidity",
+    "lag_s": 30,
+    "observed": {
+     "low": 310000.0,
+     "high": 345000.0
+    },
+    "quote": "Liq: $2.4M locked",
+    "verdict": "far_off"
+   },
+   {
+    "basis": "at_post",
+    "claimed": 18200000.0,
+    "kind": "volume_24h",
+    "lag_s": 30,
+    "observed": {
+     "low": 9100000.0,
+     "high": 9100000.0
+    },
+    "quote": "24h vol $18.2M",
+    "verdict": "off"
+   },
+   {
+    "basis": "at_check",
+    "claimed": 480000.0,
+    "kind": "holders",
+    "lag_s": 40,
+    "observed": {
+     "low": 123456789012.0,
+     "high": 123456789012.0
+    },
+    "quote": "480,000 holders",
+    "verdict": "far_off"
+   },
+   {
+    "basis": "at_check",
+    "claimed": 3.1,
+    "kind": "top10_pct",
+    "lag_s": 40,
+    "observed": {
+     "low": 41.2,
+     "high": 41.2
+    },
+    "quote": "top 10 only 3.1%",
+    "verdict": "far_off"
+   },
+   {
+    "basis": "at_check",
+    "claimed": 1.0,
+    "kind": "mint_revoked",
+    "lag_s": 40,
+    "observed": {
+     "low": 0.0,
+     "high": 0.0
+    },
+    "quote": "mint revoked ✅",
+    "verdict": "far_off"
+   },
+   {
+    "basis": "at_check",
+    "claimed": 1.0,
+    "kind": "freeze_revoked",
+    "lag_s": 40,
+    "observed": {
+     "low": 1.0,
+     "high": 1.0
+    },
+    "quote": "freeze revoked ✅",
+    "verdict": "matches"
+   },
+   {
+    "basis": "at_check",
+    "claimed": 900000000000.0,
+    "kind": "market_cap",
+    "lag_s": 40,
+    "observed": null,
+    "quote": "ATH MC $900B soon",
+    "verdict": "unverifiable"
+   },
+   {
+    "basis": "at_check",
+    "claimed": 0.5,
+    "kind": "top10_pct",
+    "lag_s": 1900,
+    "observed": {
+     "low": 0.6,
+     "high": 0.6
+    },
+    "quote": "dev holds 0.5%",
+    "verdict": "matches"
+   }
+  ],
+  "post": {
+   "author": "t.me/TheLongestChannelNameThatTelegramAllows_ok",
+   "posted_ts": 1796520000,
+   "source": "telegram",
+   "url": "https://t.me/TheLongestChannelNameThatTelegramAllows_ok/123456789"
+  },
+  "same_symbol": {
+   "count": 0,
+   "largest": []
+  },
+  "sources": [],
+  "text_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+  "token": {
+   "mint": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+   "name": "The Official Unofficial Community Takeover Coin of Very Long Names Incorporated",
+   "supply": 999999999999.0,
+   "symbol": "SUPERCALIFRAGILISTICEXPIALIDOCIOUS",
+   "top_pool": ""
+  },
+  "v": 1
+ }
+}

@@ -1,58 +1,79 @@
 package app.struk.seeker.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.unit.dp
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+/** The one corner radius for surfaces, and the inner radius for marks that sit inside one. */
+val SurfaceRadius = 8.dp
+val InnerRadius = 4.dp
+val SurfaceShape = RoundedCornerShape(SurfaceRadius)
+val InnerShape = RoundedCornerShape(InnerRadius)
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
+/** No dynamic colour: the brand palette stays, light or dark with the system. */
 @Composable
-fun KotlinComposeMinimalTheme(
+fun StrukTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+    val c = if (darkTheme) DarkStruk else LightStruk
+    val base = if (darkTheme) darkColorScheme() else lightColorScheme()
+    val scheme = base.copy(
+        primary = c.ink,
+        onPrimary = c.onInk,
+        primaryContainer = c.paper,
+        onPrimaryContainer = c.ink,
+        secondary = c.accent,
+        onSecondary = c.onAccent,
+        secondaryContainer = c.paper,
+        onSecondaryContainer = c.ink,
+        tertiary = c.accent,
+        onTertiary = c.onAccent,
+        background = c.ground,
+        onBackground = c.ink,
+        surface = c.ground,
+        onSurface = c.ink,
+        surfaceVariant = c.paper,
+        onSurfaceVariant = c.muted,
+        surfaceTint = c.paper,
+        surfaceBright = c.paper,
+        surfaceDim = c.ground,
+        surfaceContainerLowest = c.paper,
+        surfaceContainerLow = c.paper,
+        surfaceContainer = c.paper,
+        surfaceContainerHigh = c.paper,
+        surfaceContainerHighest = c.paper,
+        inverseSurface = c.ink,
+        inverseOnSurface = c.onInk,
+        inversePrimary = c.accent,
+        outline = c.outline,
+        outlineVariant = c.line,
+        error = c.bad,
+        onError = c.onInk,
+        scrim = androidx.compose.ui.graphics.Color.Black,
     )
+    CompositionLocalProvider(LocalStrukColors provides c) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = Typography,
+            shapes = Shapes(
+                extraSmall = InnerShape,
+                small = SurfaceShape,
+                medium = SurfaceShape,
+                large = SurfaceShape,
+                extraLarge = SurfaceShape,
+            ),
+            content = content,
+        )
+    }
 }
+
+val strukColors: StrukColors
+    @Composable @ReadOnlyComposable get() = LocalStrukColors.current

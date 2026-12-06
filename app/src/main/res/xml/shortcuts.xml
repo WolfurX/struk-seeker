@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_check"
+        android:shortcutId="check"
+        android:shortcutLongLabel="@string/shortcut_check"
+        android:shortcutShortLabel="@string/shortcut_check">
+        <intent
+            android:action="app.struk.seeker.action.CHECK"
+            android:targetClass="app.struk.seeker.MainActivity"
+            android:targetPackage="app.struk.seeker" />
+    </shortcut>
+</shortcuts>

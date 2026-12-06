@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window colours only; the Compose palette lives in ui/theme/Color.kt. -->
+    <color name="ground">#F1F3F5</color>
+    <color name="icon_ink">#14171C</color>
+</resources>

@@ -1,0 +1,87 @@
+{
+ "followups": [],
+ "hash": "c3a9017f52bea4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4",
+ "receipt": {
+  "at_post": {
+   "fdv_usd": 48210.0,
+   "last_trade_age_s": 12
+  },
+  "checked_ts": 1796523640,
+  "claims_dropped": 0,
+  "findings": [
+   {
+    "basis": "at_post",
+    "claimed": 48000.0,
+    "kind": "market_cap",
+    "lag_s": 12,
+    "observed": {
+     "low": 47102.0,
+     "high": 49377.0
+    },
+    "quote": "MC $48k",
+    "verdict": "matches"
+   },
+   {
+    "basis": "at_check",
+    "claimed": 1.0,
+    "kind": "mint_revoked",
+    "lag_s": 21,
+    "observed": {
+     "low": 0.0,
+     "high": 0.0
+    },
+    "quote": "mint revoked",
+    "verdict": "far_off"
+   }
+  ],
+  "post": {
+   "author": "",
+   "posted_ts": 1796523600,
+   "source": "pasted",
+   "url": ""
+  },
+  "same_symbol": {
+   "count": 7,
+   "largest": [
+    {
+     "fdv_usd": 2420000.0,
+     "first_pool_at": "2026-08-01T09:12:44Z",
+     "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"
+    },
+    {
+     "fdv_usd": 81200.0,
+     "first_pool_at": "2026-12-02T03:40:10Z",
+     "mint": "So11111111111111111111111111111111111111112"
+    }
+   ]
+  },
+  "solana": {
+   "decimals": 6,
+   "freeze_authority": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+   "mint_authority": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
+   "program": "token",
+   "read_ts": 1796523640,
+   "slot": 477993410,
+   "supply": 1000000000.0
+  },
+  "sources": [
+   {
+    "fetched_ts": 1796523639,
+    "path": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263?include=top_pools"
+   },
+   {
+    "fetched_ts": 1796523640,
+    "path": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/ohlcv/minute?aggregate=1&before_timestamp=1796523600&limit=10&currency=usd"
+   }
+  ],
+  "text_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+  "token": {
+   "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "name": "Kopi Tubruk",
+   "supply": 1000000000.0,
+   "symbol": "KOPI",
+   "top_pool": ""
+  },
+  "v": 1
+ }
+}
