@@ -1,6 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+}
+
+// Release signing lives outside the repo: a properties file with storeFile, storePasswordFile and
+// keyAlias (default ~/.config/struk-seeker/keystore.properties, or -PstrukKeystoreProperties=<path>).
+// Without it `assembleRelease` gives an unsigned APK.
+val keystoreProps = Properties().apply {
+    val f = file(
+        providers.gradleProperty("strukKeystoreProperties").orNull
+            ?: "${System.getProperty("user.home")}/.config/struk-seeker/keystore.properties"
+    )
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -17,6 +30,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (keystoreProps.containsKey("storeFile")) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = file(keystoreProps.getProperty("storePasswordFile")).readText().trim()
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         // LOCAL ONLY, never for the store: the release build's optimisation (R8, not debuggable)
         // signed with the debug key and carrying the debug fixture hooks, so motion can be judged
@@ -27,6 +51,7 @@ android {
             matchingFallbacks += "release"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
