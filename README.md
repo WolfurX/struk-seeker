@@ -31,7 +31,7 @@ The posts struk checks arrive on a phone, in Telegram channels and on X, and the
 
 Download the APK from the release page and open it. Android 8.0 or later. A wallet app that supports Mobile Wallet Adapter must be installed for the stamp (the Seeker's own wallet, Phantom, Solflare). Checking posts and reading results needs no wallet.
 
-Tested on Android 14 with Phantom. The stamp uses mainnet, so the wallet needs about 0.00001 SOL.
+Connect and sign were tested on Android 14 with Phantom. The stamp uses mainnet, so the wallet needs about 0.00001 SOL.
 
 ## Build from source
 
@@ -68,7 +68,7 @@ The minute candles are what make the app possible: a claim is checked against th
 ## How Solana Mobile is used
 
 - Seeker Connect 0.2.0 (`com.solanamobile:seeker-connect` and `seeker-connect-compose`) connects the wallet and carries the stamp: `signAndSendTransactions` with a memo transaction the app builds itself (`data/Solana.kt`, tested byte for byte against the server's own fingerprint message in `MemoStampTest`).
-- Before every send the app looks on chain for an earlier stamp of the same result by the same wallet, so a retry cannot stamp twice.
+- Before every send the app looks through the wallet's recent transactions for an earlier stamp of the same result, so a retry cannot stamp twice.
 - The app's identity (`https://struk-3ui.pages.dev`) is verified through Digital Asset Links, which wallets require before they sign.
 - Seeker Genesis Token: the app repeats Solana Mobile's own check, a Token-2022 mint that is a member of the SGT group `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`.
 - SKR: the balance of mint `SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`.
