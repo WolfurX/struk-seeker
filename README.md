@@ -9,6 +9,15 @@ A fact checker for crypto KOLs, on your phone. Share a post about a Solana token
 
 Built for the Coingecko Long Tail hackathon, Seeker Mobile Apps track. Data by [Coingecko API](https://www.coingecko.com/en/api).
 
+<p>
+<img src="docs/screens/home.png" width="200" alt="Home: the check box and the list of your checks">
+<img src="docs/screens/result.png" width="200" alt="Result: three claims beside what the data showed">
+<img src="docs/screens/stamped.png" width="200" alt="The result stamped from the user's wallet, with the signature">
+<img src="docs/screens/wallet.png" width="200" alt="Wallet: address, Seeker Genesis Token and SKR balance">
+</p>
+
+Screens from the signed release build on a phone (2026-12-09). The stamp in the third one is [`4Kpwear8…XnGJG`](https://explorer.solana.com/tx/4Kpwear8eLVgaxVwUNMcxtfPTSdXJCGBZQ4JKJNFc55mQ3Kt8mnzaVYSWddE1YF21pRCWEJnRnLDoCdFmhNXnGJG) on mainnet.
+
 ## Why it is a phone app
 
 The posts struk checks arrive on a phone, in Telegram channels and on X, and the decision to buy is made there, in the minute after reading. So the app sits where the post is:
@@ -23,7 +32,7 @@ The posts struk checks arrive on a phone, in Telegram channels and on X, and the
 
 1. Check. Share or paste a Telegram post link or the text of any post. The result usually takes 5 to 20 seconds.
 2. Result. Each claim in the post (market cap, liquidity, holders, top 10 share, volume, mint and freeze authority) beside what the data showed at the post's minute, with a verdict: matches, off, or far off. The Coingecko calls behind every figure are listed on the result.
-3. Stamp. "Stamp with my wallet" writes the result's SHA-256 to Solana mainnet as a memo (`struk:v1:<hash>`), signed and sent from your own wallet. The result can then never be changed without the change showing. The fee is 0.000005 SOL.
+3. Stamp. "Stamp with my wallet" writes the result's SHA-256 to Solana mainnet as a memo (`struk:v1:<hash>`), signed and sent from your own wallet. The result can then never be changed without the change showing. The wallet sets the network fee; Phantom charged 0.00008 SOL in our test.
 4. Follow-ups. struk's server checks back after 1 hour, 24 hours and 7 days. The app notifies you each time with the token's market cap then and the change since the post.
 5. Wallet. Shows the connected address, whether it holds a Seeker Genesis Token, and its SKR balance, read from Solana mainnet at a named slot.
 
