@@ -42,7 +42,7 @@ object Base58 {
  */
 object MemoStamp {
     const val MEMO_PROGRAM = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
-    const val FEE_SOL = "0.000005"
+    const val FEE_SOL = "0.0001"
 
     fun memo(hash: String) = "struk:v1:$hash"
 

@@ -31,7 +31,7 @@ The posts struk checks arrive on a phone, in Telegram channels and on X, and the
 
 Download the APK from the release page and open it. Android 8.0 or later. A wallet app that supports Mobile Wallet Adapter must be installed for the stamp (the Seeker's own wallet, Phantom, Solflare). Checking posts and reading results needs no wallet.
 
-Connect and sign were tested on Android 14 with Phantom. The stamp uses mainnet, so the wallet needs about 0.00001 SOL.
+Connect, sign and the mainnet stamp were tested on Android 14 with Phantom, on the signed release build. The first stamp from it: [`3LSLegUa…NEAC9`](https://explorer.solana.com/tx/3LSLegUaAwKQ41FP8ivcffVRmfnpHEEbeTerdG2iBTXSBmFL85Uubx19CvfVYihVeByvTSqzPxeyPyHHcrvNEAC9) (2026-12-09). The stamp uses mainnet; Phantom charged 0.00008 SOL for it, so the wallet needs about 0.0001 SOL above its rent minimum.
 
 ## Build from source
 
