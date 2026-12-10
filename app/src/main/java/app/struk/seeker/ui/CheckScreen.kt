@@ -135,6 +135,16 @@ fun CheckScreen(
             items(receipts, key = { it.id }) { receipt ->
                 ReceiptRow(receipt, { onOpen(receipt.id) }, Modifier.widthIn(max = 560.dp).padding(bottom = 8.dp).then(rowModifier(receipt.id)))
             }
+            if (receipts.isNotEmpty()) {
+                item("attribution") {
+                    Text(
+                        stringResource(R.string.attribution),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                        modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(top = 8.dp),
+                    )
+                }
+            }
         }
     }
 }

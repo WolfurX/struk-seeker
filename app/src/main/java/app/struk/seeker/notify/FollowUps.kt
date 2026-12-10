@@ -103,6 +103,7 @@ object FollowUps {
             .setSmallIcon(R.drawable.ic_stat_struk)
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(text)
+            .setSubText(context.getString(R.string.attribution))
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setContentIntent(PendingIntent.getActivity(context, noticeId(entry.id, row.afterS), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setAutoCancel(true)
