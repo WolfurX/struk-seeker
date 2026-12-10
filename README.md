@@ -4,6 +4,7 @@ A fact checker for crypto KOLs, on your phone. Share a post about a Solana token
 
 "Struk" is Indonesian for a till receipt.
 
+- Demo video (2:32): https://youtu.be/D_y4PkByG6U
 - APK: https://github.com/WolfurX/struk-seeker/releases/latest
 - Server and agent behind it: https://github.com/WolfurX/struk (live at https://struk-3ui.pages.dev)
 
