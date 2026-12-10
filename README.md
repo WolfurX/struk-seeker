@@ -87,3 +87,7 @@ The minute candles are what make the app possible: a claim is checked against th
 ## What was built during the hackathon
 
 All of it. The server and agent were started on 2026-12-03 and the app on 2026-12-06, from the template commit named above. The commit history of both repositories shows the dates.
+
+## License
+
+MIT, see `LICENSE`. The bundled JetBrains Mono fonts are under the SIL Open Font License (`licenses/`).
