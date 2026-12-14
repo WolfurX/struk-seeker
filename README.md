@@ -94,6 +94,14 @@ The minute candles are what make the app possible: a claim is checked against th
 - SKR: the balance of mint `SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`.
 - struk's server also writes its own fingerprint of every result to Solana mainnet, and reads the token's mint account from Solana to settle authority claims.
 
+## Ready for the dApp Store
+
+What the Solana dApp Store asks of a submission is in place. The submission itself has not been made: the publisher's identity check comes first.
+
+- The release APK is signed with a release key of its own, not a debug key, and includes `arm64-v8a`. The package name is `app.struk.seeker`.
+- The listing is in [`docs/dapp-store/`](docs/dapp-store/listing.md): name, descriptions, a 512 by 512 icon, a 1200 by 600 banner and four 1080 by 1920 screenshots.
+- Website: https://struk-3ui.pages.dev. [Terms](https://struk-3ui.pages.dev/terms) and [privacy](https://struk-3ui.pages.dev/privacy) pages are public.
+
 ## What was built during the hackathon
 
 All of it. The server and agent were started on 2026-12-03 and the app on 2026-12-06, from the template commit named above. The commit history of both repositories shows the dates.
