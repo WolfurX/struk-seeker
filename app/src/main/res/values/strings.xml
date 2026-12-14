@@ -21,6 +21,7 @@
     <string name="check_button">Check post</string>
     <string name="receipts_title">Your checks</string>
     <string name="receipts_empty">No checks yet. Check a post and its result is kept here.</string>
+    <string name="receipts_example">See an example</string>
     <string name="receipts_no_figure">No claim</string>
     <string name="receipts_row_description">Open the result for %1$s, %2$s, %3$s</string>
 

@@ -36,6 +36,9 @@ class Refused(val refusal: Refusal) : Exception()
 object StrukApi {
     const val ORIGIN = "https://struk-3ui.pages.dev"
 
+    /** The result behind "See an example", the same one the site's form links to. */
+    const val EXAMPLE_ID = "61363fe46d87"
+
     fun receiptUrl(id: String) = "$ORIGIN/r/$id.html"
 
     /** The 12-character id in a receipt link or path: `/r/<id>`, `/r/<id>.html`, `/r/<id>.json`. */

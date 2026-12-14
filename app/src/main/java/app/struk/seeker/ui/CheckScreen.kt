@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -72,6 +73,7 @@ import app.struk.seeker.R
 import app.struk.seeker.WalletUiState
 import app.struk.seeker.data.Format
 import app.struk.seeker.data.Refusal
+import app.struk.seeker.data.StrukApi
 import app.struk.seeker.data.Summary
 import app.struk.seeker.ui.theme.SlipType
 import app.struk.seeker.ui.theme.SurfaceShape
@@ -130,6 +132,12 @@ fun CheckScreen(
                         color = c.muted,
                         modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
                     )
+                }
+                item("example") {
+                    Row(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(top = 4.dp)) {
+                        // Offset by the button's own padding so its label lines up with the text above.
+                        LinkButton(stringResource(R.string.receipts_example), { onOpen(StrukApi.EXAMPLE_ID) }, Modifier.offset(x = (-12).dp))
+                    }
                 }
             }
             items(receipts, key = { it.id }) { receipt ->

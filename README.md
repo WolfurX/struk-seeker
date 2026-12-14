@@ -22,7 +22,7 @@ Screens from the signed release build on a phone (2026-12-09). The stamp in the 
 ## Try it in two minutes
 
 1. Install the APK from the [release page](https://github.com/WolfurX/struk-seeker/releases/latest) and open struk.
-2. Paste this link into the box and tap "Check post": `https://t.me/SolanaPumpAlerts/89938`. Or open any public Telegram channel that posts Solana token calls and share its newest post to struk.
+2. Tap "See an example" on the home screen. Or paste this link into the box and tap "Check post": `https://t.me/SolanaPumpAlerts/89938`. Or open any public Telegram channel that posts Solana token calls and share its newest post to struk.
 3. The result shows each figure the post states beside what the data showed. A new post takes 5 to 20 seconds.
 4. Tap "Stamp with my wallet", connect and confirm. The stamp is a mainnet memo, so the wallet needs about 0.0001 SOL.
 5. The wallet screen shows the Seeker Genesis Token and SKR lines for the connected address.
