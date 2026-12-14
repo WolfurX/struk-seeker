@@ -19,6 +19,16 @@ Built for the Coingecko Long Tail hackathon, Seeker Mobile Apps track. Data by [
 
 Screens from the signed release build on a phone (2026-12-09). The stamp in the third one is [`4Kpwear8…XnGJG`](https://explorer.solana.com/tx/4Kpwear8eLVgaxVwUNMcxtfPTSdXJCGBZQ4JKJNFc55mQ3Kt8mnzaVYSWddE1YF21pRCWEJnRnLDoCdFmhNXnGJG) on mainnet.
 
+## Try it in two minutes
+
+1. Install the APK from the [release page](https://github.com/WolfurX/struk-seeker/releases/latest) and open struk.
+2. Paste this link into the box and tap "Check post": `https://t.me/SolanaPumpAlerts/89938`. Or open any public Telegram channel that posts Solana token calls and share its newest post to struk.
+3. The result shows each figure the post states beside what the data showed. A new post takes 5 to 20 seconds.
+4. Tap "Stamp with my wallet", connect and confirm. The stamp is a mainnet memo, so the wallet needs about 0.0001 SOL.
+5. The wallet screen shows the Seeker Genesis Token and SKR lines for the connected address.
+
+With a newly posted call, tap "Notify me when struk checks back" and the first follow-up arrives an hour later.
+
 ## Why it is a phone app
 
 The posts struk checks arrive on a phone, in Telegram channels and on X, and the decision to buy is made there, in the minute after reading. So the app sits where the post is:
