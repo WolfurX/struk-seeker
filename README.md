@@ -1,5 +1,7 @@
 # struk for Seeker
 
+**Closed on 2026-12-23.** The server behind the app was shut down after the hackathon: the released APK still installs, but it can no longer check a post.
+
 A fact checker for crypto KOLs, on your phone. Share a post about a Solana token from Telegram or X into struk. It checks every figure the post states against Coingecko data for the minute it was posted, shows the result, lets you stamp that result on Solana with your own wallet, and notifies you after 1 hour, 24 hours and 7 days with what the token did.
 
 "Struk" is Indonesian for a till receipt.
